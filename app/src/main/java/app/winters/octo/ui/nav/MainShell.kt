@@ -1,5 +1,6 @@
 package app.winters.octo.ui.nav
 
+import app.winters.octo.theme.LocalMaterialYou
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import app.winters.octo.ui.family.FamilyShellViewModel
 import app.winters.octo.ui.signin.SignInShellViewModel
@@ -370,18 +371,33 @@ fun MainShell(library: DeviceLibrary, playback: PlaybackConnection, feedback: Fe
                     val corner by transition.animateInt(label = "capsule art corners") {
                         if (it == EnterExitState.Visible) 50 else PlayerArtCorner
                     }
-                    BottomBar(
-                        haze = haze,
-                        selected = selected,
-                        now = now,
-                        positionMs = playback::positionMs,
-                        playerShown = barPlayer && hasTrack,
-                        actions = barActions,
-                        artModifier = Modifier.sharedElement(rememberSharedContentState(ArtKey), this),
-                        artShape = RoundedCornerShape(percent = corner),
-                        film = barFilm.value,
-                        marks = if (serverUpdateWaits) mapOf(stacks.lastIndex to SERVER_UPDATE_MARK) else emptyMap(),
-                    )
+                    if (LocalMaterialYou.current) {
+                        // Material You: Android's own navigation bar, with a
+                        // mini player above it while something plays.
+                        MaterialBottomBar(
+                            selected = selected,
+                            now = now,
+                            positionMs = playback::positionMs,
+                            playerShown = hasTrack,
+                            actions = barActions,
+                            artModifier = Modifier.sharedElement(rememberSharedContentState(ArtKey), this),
+                            artShape = RoundedCornerShape(percent = if (corner == 50) 20 else corner),
+                            marks = if (serverUpdateWaits) mapOf(stacks.lastIndex to SERVER_UPDATE_MARK) else emptyMap(),
+                        )
+                    } else {
+                        BottomBar(
+                            haze = haze,
+                            selected = selected,
+                            now = now,
+                            positionMs = playback::positionMs,
+                            playerShown = barPlayer && hasTrack,
+                            actions = barActions,
+                            artModifier = Modifier.sharedElement(rememberSharedContentState(ArtKey), this),
+                            artShape = RoundedCornerShape(percent = corner),
+                            film = barFilm.value,
+                            marks = if (serverUpdateWaits) mapOf(stacks.lastIndex to SERVER_UPDATE_MARK) else emptyMap(),
+                        )
+                    }
                 }
                 // Songs on their way: a small pill above the bar, on the
                 // right, that opens the server downloads sheet when tapped.
@@ -391,7 +407,8 @@ fun MainShell(library: DeviceLibrary, playback: PlaybackConnection, feedback: Fe
                     exit = fadeOut(tween(300)),
                     modifier = Modifier.align(Alignment.BottomEnd),
                 ) {
-                    DownloadsPill(haze, Modifier.navigationBarsPadding().padding(end = 20.dp, bottom = BarBottomGap + BarHeight + 10.dp))
+                    val above = if (LocalMaterialYou.current) MaterialBarRoom else BarBottomGap + BarHeight
+                    DownloadsPill(haze, Modifier.navigationBarsPadding().padding(end = 20.dp, bottom = above + 10.dp))
                 }
                 AnimatedVisibility(
                     visible = playerOpen && hasTrack,

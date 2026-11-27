@@ -7,11 +7,15 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+// `wallpaper` is Android's wallpaper scheme while Material You is on: the
+// Material components inside then draw in it as they would in any app.
 @Composable
-fun OctoTheme(content: @Composable () -> Unit) {
+fun OctoTheme(wallpaper: ColorScheme? = null, content: @Composable () -> Unit) {
     val s = LocalOctoSurfaces.current
     val a = LocalOctoAccent.current
-    val scheme = if (s.page == OctoDarkSurfaces.page && s.card == OctoDarkSurfaces.card) {
+    val scheme = if (wallpaper != null) {
+        wallpaper
+    } else if (s.page == OctoDarkSurfaces.page && s.card == OctoDarkSurfaces.card) {
         darkColorScheme(
             primary = a.accent,
             background = s.page,

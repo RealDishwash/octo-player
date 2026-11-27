@@ -50,6 +50,25 @@ class ThemeStore @Inject constructor(@ApplicationContext context: Context) {
 
     fun pick(choice: ThemeChoice) = write(pickTheme(settings.value, choice))
 
+    private val materialYouState = MutableStateFlow(prefs.getBoolean(MATERIAL_YOU, false))
+    private val materialYouListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == MATERIAL_YOU) materialYouState.value = prefs.getBoolean(MATERIAL_YOU, false)
+    }
+
+    // Material You: the wallpaper's colors and Android's navigation bar in
+    // place of the theme picked. Kept beside the theme, so the first frame
+    // already draws it.
+    val materialYou: StateFlow<Boolean> = materialYouState.asStateFlow()
+
+    fun setMaterialYou(on: Boolean) {
+        prefs.edit().putBoolean(MATERIAL_YOU, on).apply()
+        materialYouState.value = on
+    }
+
+    init {
+        prefs.registerOnSharedPreferenceChangeListener(materialYouListener)
+    }
+
     fun setMatch(on: Boolean, deviceDark: Boolean) = write(setMatch(settings.value, on, deviceDark))
 
     val seen: AccentSeen
@@ -83,5 +102,6 @@ class ThemeStore @Inject constructor(@ApplicationContext context: Context) {
         const val ACCENT_SEEN = "accent_seen"
         const val ART_SEEN = "art_seen"
         const val GLASS_SEEN = "glass_seen"
+        const val MATERIAL_YOU = "material_you"
     }
 }

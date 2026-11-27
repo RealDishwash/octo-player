@@ -48,7 +48,6 @@ val LocalActiveTheme = staticCompositionLocalOf { ThemeChoice.Octo }
 // Whether the phone itself is in dark mode, for Match.
 val LocalDeviceDark = staticCompositionLocalOf { true }
 
-private val MaterialWrapper: @Composable (@Composable () -> Unit) -> Unit = { inner -> OctoTheme(inner) }
 
 // Draws everything inside in the theme showing, with the accent chosen, and
 // is the one writer of the window: its background and the bars. `launchFade`
@@ -63,7 +62,15 @@ fun ThemeRoot(
 ) {
     val settings by store.settings.collectAsState()
     val deviceDark = (LocalConfiguration.current.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    val active = activeTheme(settings, deviceDark)
+    // Material You draws the wallpaper's colors, light or dark with the
+    // phone, in place of the theme picked.
+    val materialYouOn by store.materialYou.collectAsState()
+    val context = LocalContext.current
+    val wallpaper = remember(materialYouOn, deviceDark, LocalConfiguration.current) {
+        if (materialYouOn) wallpaperScheme(context, deviceDark) else null
+    }
+    val active = if (wallpaper != null) materialYouTheme(deviceDark) else activeTheme(settings, deviceDark)
+    val base = remember(wallpaper, active) { wallpaper?.toThemeBase(deviceDark) ?: active.base }
 
     val chosen by accent.choice.collectAsStateWithLifecycle()
     val tinted by accent.glassTint.collectAsStateWithLifecycle()
@@ -75,7 +82,8 @@ fun ThemeRoot(
     val glass = tinted ?: seen.glass
     val art = firstFrameArt(chosen, seeded, seen.art)
 
-    val palette = remember(active, choice, art, glass) { resolvePalette(active, choice, art, glass) }
+    val palette = remember(active, choice, art, glass, base) { resolvePalette(active, choice, art, glass, base) }
+    val materialWrapper: @Composable (@Composable () -> Unit) -> Unit = remember(wallpaper) { { inner -> OctoTheme(wallpaper, inner) } }
 
     // What the first frame of the next run draws with, once the player's
     // settings are read. With From the album art and no cover yet, the cover
@@ -108,7 +116,8 @@ fun ThemeRoot(
         LocalActiveTheme provides active,
         LocalDeviceDark provides deviceDark,
         LocalBarRequest provides request,
-        LocalThemeWrapper provides MaterialWrapper,
+        LocalThemeWrapper provides materialWrapper,
+        LocalMaterialYou provides (wallpaper != null),
     ) {
         Box(Modifier.fillMaxSize()) {
             ProvideOctoTheme(palette) { content() }

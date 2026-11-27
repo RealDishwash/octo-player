@@ -83,9 +83,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 // A tab: its icon, the filled icon it shows while selected, and its name.
-private class Tab(@DrawableRes val icon: Int, @DrawableRes val selectedIcon: Int, @StringRes val label: Int)
+internal class Tab(@DrawableRes val icon: Int, @DrawableRes val selectedIcon: Int, @StringRes val label: Int)
 
-private val tabs = listOf(
+internal val tabs = listOf(
     Tab(OctoIcons.Home, OctoIcons.HomeSelected, R.string.tab_home),
     Tab(OctoIcons.Search, OctoIcons.SearchSelected, R.string.tab_search),
     Tab(OctoIcons.Library, OctoIcons.LibrarySelected, R.string.tab_library),

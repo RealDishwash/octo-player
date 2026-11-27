@@ -1,5 +1,6 @@
 package app.winters.octo.ui.settings
 
+import app.winters.octo.theme.materialYouSupported
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -92,7 +93,22 @@ fun AppearancePage(
 
     SettingsPageFrame("Appearance", onBack, highlight) {
         if (themes != null) {
-            SettingsGroup { ThemePicker(themes, LocalDeviceDark.current) }
+            val materialYouOn by themes.materialYou.collectAsStateWithLifecycle()
+            if (materialYouSupported) {
+                SettingsGroup {
+                    SwitchRow(
+                        null,
+                        materialYouOn,
+                        themes::setMaterialYou,
+                        helper = "Your wallpaper's colors, light or dark with the phone, and Android's navigation bar",
+                        title = "Material You",
+                    )
+                }
+            }
+            // The wallpaper picks the colors while Material You is on.
+            if (!materialYouOn || !materialYouSupported) {
+                SettingsGroup { ThemePicker(themes, LocalDeviceDark.current) }
+            }
         }
         SettingsGroup {
             AccentPicker(LocalActiveTheme.current)

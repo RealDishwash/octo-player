@@ -1,5 +1,7 @@
 package app.winters.octo.ui.common
 
+import app.winters.octo.theme.LocalMaterialYou
+import app.winters.octo.ui.nav.MaterialBarRoom
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -138,7 +140,8 @@ fun FeedbackHost(feedback: Feedback, modifier: Modifier = Modifier) {
         }
     }
     val current = last ?: return
-    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + BarBottomGap + BarHeight + AboveBar
+    val bar = if (LocalMaterialYou.current) MaterialBarRoom else BarBottomGap + BarHeight
+    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + bar + AboveBar
     Box(modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, bottom = bottom), contentAlignment = Alignment.BottomCenter) {
         FloatingGlaze(
             LocalHaze.current,

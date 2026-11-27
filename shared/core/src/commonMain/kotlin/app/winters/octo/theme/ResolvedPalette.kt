@@ -152,8 +152,9 @@ private fun layersOf(base: ThemeBase): List<Int> {
 
 // The accent chosen, in the form `theme` draws it. Null art seed means
 // nothing with a cover is playing.
-fun themedAccent(theme: ThemeChoice, choice: AccentChoice, art: Int?): Int {
-    val base = theme.base
+// `base` is the theme's own colors, `theme.base` unless the app draws the
+// theme from colors of its own (Android's wallpaper colors).
+fun themedAccent(theme: ThemeChoice, choice: AccentChoice, art: Int?, base: ThemeBase = theme.base): Int {
     return when {
         choice == AccentChoice.Octo -> base.accent
         choice == AccentChoice.FromArt -> {
@@ -213,9 +214,11 @@ fun contentArgbFor(fill: Int): Int {
 
 // Every color `theme` draws with the accent `choice`, the playing cover's
 // color `art` (null with none) and whether the glass takes the accent.
-fun resolvePalette(theme: ThemeChoice, choice: AccentChoice, art: Int?, glassTint: Boolean): ResolvedPalette {
-    val base = theme.base
-    val accent = themedAccent(theme, choice, art)
+// `base` replaces the theme's own colors when the app has others to draw
+// it with, such as Android's wallpaper colors; `theme` still says whether
+// it is light.
+fun resolvePalette(theme: ThemeChoice, choice: AccentChoice, art: Int?, glassTint: Boolean, base: ThemeBase = theme.base): ResolvedPalette {
+    val accent = themedAccent(theme, choice, art, base)
     val glassAccent = if (glassTint) accent else base.accent
     val raised = base.raised ?: mixArgb(base.card, OctoAccentArgb, 60)
     val sheet = alphaArgb(mixArgb(base.sheet ?: base.page, glassAccent, 50), base.sheetAlpha)

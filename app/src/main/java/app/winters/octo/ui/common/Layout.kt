@@ -1,5 +1,7 @@
 package app.winters.octo.ui.common
 
+import app.winters.octo.theme.LocalMaterialYou
+import app.winters.octo.ui.nav.MaterialBarRoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,7 +25,9 @@ import app.winters.octo.design.OctoType
 fun screenPadding(extraTop: Dp = 0.dp): PaddingValues {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    return PaddingValues(top = top + 8.dp + extraTop, bottom = bottom + 120.dp)
+    // Material You's bar is taller: its mini player sits over the navigation bar.
+    val bar = if (LocalMaterialYou.current) MaterialBarRoom + 16.dp else 120.dp
+    return PaddingValues(top = top + 8.dp + extraTop, bottom = bottom + bar)
 }
 
 // A tab's big title, on the same line and baseline as every page header's.
