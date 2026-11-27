@@ -184,6 +184,9 @@ interface GlassBackdrop {
 // it is a picture.
 val LocalGlassBackdrop = staticCompositionLocalOf<GlassBackdrop?> { null }
 
+// Whether glass draws as plain Material surfaces instead (Material You).
+val LocalPlainSurfaces = staticCompositionLocalOf { false }
+
 // The glaze: a lit glass capsule. Pass a backdrop when it floats over varied
 // content, so it frosts what is behind it. Leave it null when it sits on an
 // already-frosted or solid surface; blurring that again changes nothing.
@@ -208,6 +211,12 @@ fun Glaze(
     picture: GlassBackdrop? = null,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
+    // Material surfaces: a solid tonal fill in the glass's place, with no
+    // frost, rim or light.
+    if (LocalPlainSurfaces.current) {
+        Box(modifier.clip(shape).background(LocalOctoSurfaces.current.raised), contentAlignment = Alignment.Center, content = content)
+        return
+    }
     val page = OctoColors.Background
     val card = OctoColors.BackgroundTertiary
     val blur = if (frost == GlazeFrost && saturation == GlazeSaturation) {
@@ -309,6 +318,15 @@ fun FloatingGlaze(
     picture: GlassBackdrop? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    if (LocalPlainSurfaces.current) {
+        // Material surfaces: a raised tonal plate with a soft elevation shadow.
+        Box(modifier) {
+            Box(Modifier.matchParentSize().dropShadow(shape, Shadow(radius = shadowBlur(8f), color = shadowColor(0.25f), offset = DpOffset(0.dp, 2.dp))))
+            Box(Modifier.matchParentSize().clip(shape).background(LocalOctoSurfaces.current.raised))
+            content()
+        }
+        return
+    }
     Box(modifier) {
         if (halo) {
             Box(Modifier.matchParentSize().dropShadow(shape, Shadow(radius = shadowBlur(20f), color = shadowColor(0.5f))))

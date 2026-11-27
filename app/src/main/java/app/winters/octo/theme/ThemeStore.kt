@@ -65,6 +65,16 @@ class ThemeStore @Inject constructor(@ApplicationContext context: Context) {
         materialYouState.value = on
     }
 
+    private val materialYouModeState = MutableStateFlow(MaterialYouMode.named(prefs.getString(MATERIAL_YOU_MODE, null)))
+
+    // Material You's light or dark: with the phone, or always one.
+    val materialYouMode: StateFlow<MaterialYouMode> = materialYouModeState.asStateFlow()
+
+    fun setMaterialYouMode(mode: MaterialYouMode) {
+        prefs.edit().putString(MATERIAL_YOU_MODE, mode.name).apply()
+        materialYouModeState.value = mode
+    }
+
     init {
         prefs.registerOnSharedPreferenceChangeListener(materialYouListener)
     }
@@ -103,5 +113,6 @@ class ThemeStore @Inject constructor(@ApplicationContext context: Context) {
         const val ART_SEEN = "art_seen"
         const val GLASS_SEEN = "glass_seen"
         const val MATERIAL_YOU = "material_you"
+        const val MATERIAL_YOU_MODE = "material_you_mode"
     }
 }

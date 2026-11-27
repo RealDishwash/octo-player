@@ -1,5 +1,7 @@
 package app.winters.octo.ui.settings
 
+import app.winters.octo.theme.MaterialYouMode
+import app.winters.octo.theme.LocalMaterialYou
 import app.winters.octo.theme.materialYouSupported
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -95,14 +97,21 @@ fun AppearancePage(
         if (themes != null) {
             val materialYouOn by themes.materialYou.collectAsStateWithLifecycle()
             if (materialYouSupported) {
+                val mode by themes.materialYouMode.collectAsStateWithLifecycle()
                 SettingsGroup {
                     SwitchRow(
                         null,
                         materialYouOn,
                         themes::setMaterialYou,
-                        helper = "Your wallpaper's colors, light or dark with the phone, and Android's navigation bar",
+                        helper = "Material 3 Expressive in your wallpaper's colors",
                         title = "Material You",
                     )
+                    if (materialYouOn) {
+                        val modes = MaterialYouMode.entries
+                        ChoiceRow(null, value = mode.label, title = "Dark theme", answers = modes.map { it.label }, onClick = {
+                            sheet.show(ChoiceRequest("Dark theme", modes.map { Choice(it.label) }, modes.indexOf(mode)) { themes.setMaterialYouMode(modes[it]) })
+                        })
+                    }
                 }
             }
             // The wallpaper picks the colors while Material You is on.
@@ -110,9 +119,12 @@ fun AppearancePage(
                 SettingsGroup { ThemePicker(themes, LocalDeviceDark.current) }
             }
         }
+        // Material You has no glass, so only the accent is left to pick:
+        // "Theme" is the wallpaper's color.
+        val materialYou = LocalMaterialYou.current
         SettingsGroup {
             AccentPicker(LocalActiveTheme.current)
-            GlassTintRow()
+            if (!materialYou) GlassTintRow()
         }
         AmbientPreview(prefs.strength, Modifier.padding(horizontal = 16.dp))
         SettingsGroup {
@@ -135,7 +147,10 @@ fun AppearancePage(
                 )
                 SwitchRow(SettingsIndex.AmbientSearch, prefs.search, { vm.setArea(AmbientArea.Search, it) })
                 SwitchRow(SettingsIndex.AmbientSettings, prefs.settings, { vm.setArea(AmbientArea.Settings, it) })
-                SwitchRow(SettingsIndex.AmbientBar, prefs.bar, vm::setBar, helper = "A trace of the song's color in its glass.")
+                // Material You's bar is a plain Material surface, with no glass to tint.
+                if (!materialYou) {
+                    SwitchRow(SettingsIndex.AmbientBar, prefs.bar, vm::setBar, helper = "A trace of the song's color in its glass.")
+                }
                 SwitchRow(
                     SettingsIndex.AmbientPageArtwork,
                     prefs.pageArtwork,

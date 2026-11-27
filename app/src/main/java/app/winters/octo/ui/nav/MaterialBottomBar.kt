@@ -15,10 +15,11 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,11 +44,12 @@ import app.winters.octo.ui.common.isOutsideLibrary
 // How much room Material You's bar takes above the gesture area: the mini
 // player and Android's navigation bar. Pages and notes keep clear of it.
 private val MiniPlayerHeight = 64.dp
-val MaterialBarRoom = MiniPlayerHeight + 80.dp
+val MaterialBarRoom = MiniPlayerHeight + 64.dp
 
 // Material You's bar: a mini player on a tonal card while something plays,
 // over Android's own navigation bar, whose pill marks the tab in front. The
 // mini player opens the full player; its buttons play, pause and skip.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MaterialBottomBar(
     selected: Int,
@@ -64,11 +66,11 @@ fun MaterialBottomBar(
         if (playerShown) {
             MiniPlayer(now, positionMs, actions, artModifier, artShape)
         }
-        NavigationBar {
+        ShortNavigationBar {
             tabs.forEachIndexed { index, tab ->
                 val label = stringResource(tab.label)
                 val mark = marks[index]?.takeIf { index != selected }
-                NavigationBarItem(
+                ShortNavigationBarItem(
                     selected = index == selected,
                     onClick = { actions.onSelect(index) },
                     icon = {
@@ -87,6 +89,7 @@ fun MaterialBottomBar(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MiniPlayer(
     now: NowPlaying,
@@ -146,11 +149,12 @@ private fun MiniPlayer(
                 }
             }
             if (now.live == null) {
-                LinearProgressIndicator(
+                // Expressive's wavy line while the song plays, flat while paused.
+                LinearWavyProgressIndicator(
                     progress = { now.fractionAt(position.longValue) },
-                    drawStopIndicator = {},
-                    gapSize = 0.dp,
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp).height(2.dp),
+                    amplitude = { if (now.isPlaying) 1f else 0f },
+                    stopSize = 0.dp,
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
                 )
             }
         }

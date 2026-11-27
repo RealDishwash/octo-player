@@ -18,6 +18,23 @@ val materialYouSupported: Boolean
     @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
+// Material You's light or dark, as Android's own apps offer it.
+enum class MaterialYouMode(val label: String) {
+    System("System default"),
+    Light("Light"),
+    Dark("Dark");
+
+    fun dark(deviceDark: Boolean): Boolean = when (this) {
+        System -> deviceDark
+        Light -> false
+        Dark -> true
+    }
+
+    companion object {
+        fun named(name: String?): MaterialYouMode = entries.firstOrNull { it.name == name } ?: System
+    }
+}
+
 // Whether Material You is on and drawing, for the parts that change with it.
 val LocalMaterialYou = staticCompositionLocalOf { false }
 

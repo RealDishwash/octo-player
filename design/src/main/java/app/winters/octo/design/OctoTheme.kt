@@ -1,6 +1,9 @@
 package app.winters.octo.design
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -9,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 
 // `wallpaper` is Android's wallpaper scheme while Material You is on: the
 // Material components inside then draw in it as they would in any app.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OctoTheme(wallpaper: ColorScheme? = null, content: @Composable () -> Unit) {
     val s = LocalOctoSurfaces.current
@@ -27,7 +31,12 @@ fun OctoTheme(wallpaper: ColorScheme? = null, content: @Composable () -> Unit) {
     } else {
         themedScheme(s, a)
     }
-    MaterialTheme(colorScheme = scheme, content = content)
+    if (wallpaper != null) {
+        // Material 3 Expressive: its springier motion with the wallpaper's colors.
+        MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), content = content)
+    } else {
+        MaterialTheme(colorScheme = scheme, content = content)
+    }
 }
 
 // Every Material role set from the theme's surfaces and the accent's colors.

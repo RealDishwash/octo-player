@@ -1,5 +1,7 @@
 package app.winters.octo.ui.settings
 
+import androidx.compose.material3.MaterialTheme
+import app.winters.octo.theme.LocalMaterialYou
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -108,14 +110,19 @@ private fun PlayerColors.seed(): Int? = if (this === PlayerColors.Quiet) null el
 @Composable
 fun AccentPicker(active: ThemeChoice, vm: AccentViewModel = hiltViewModel()) {
     val chosen = vm.choice.collectAsStateWithLifecycle().value ?: AccentChoice.Octo
+    // With Material You, the theme's own accent is the wallpaper's.
+    val materialYou = LocalMaterialYou.current
+    val wallpaper = MaterialTheme.colorScheme.primary
+    fun swatchColor(choice: AccentChoice): Color =
+        if (materialYou && choice == AccentChoice.Octo) wallpaper else Color(themedAccent(active, choice, null))
     RowFrame(SettingsIndex.AccentColor) {
         Column(Modifier.weight(1f)) {
             Text(SettingsIndex.AccentColor.title, style = OctoType.body, color = OctoColors.TextPrimary)
             AccentSwatches(
                 swatches = AccentChoice.entries.map { choice ->
                     AccentSwatch(
-                        choice.label,
-                        choice.takeIf { it != AccentChoice.FromArt }?.let { Color(themedAccent(active, it, null)) },
+                        if (materialYou && choice == AccentChoice.Octo) "Wallpaper" else choice.label,
+                        choice.takeIf { it != AccentChoice.FromArt }?.let(::swatchColor),
                         selected = choice == chosen,
                     )
                 },
@@ -124,7 +131,11 @@ fun AccentPicker(active: ThemeChoice, vm: AccentViewModel = hiltViewModel()) {
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
             Text(
-                "${chosen.label}: ${accentHelp(chosen, active)}",
+                if (materialYou && chosen == AccentChoice.Octo) {
+                    "Wallpaper: your wallpaper's color for selections, sliders, switches and buttons."
+                } else {
+                    "${chosen.label}: ${accentHelp(chosen, active)}"
+                },
                 style = OctoType.caption,
                 color = OctoColors.TextMuted,
                 modifier = Modifier.padding(top = 6.dp),

@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.winters.octo.design.LocalPlainSurfaces
 import app.winters.octo.design.LocalThemeWrapper
 import app.winters.octo.design.OctoTheme
 import app.winters.octo.design.ProvideOctoTheme
@@ -65,12 +66,14 @@ fun ThemeRoot(
     // Material You draws the wallpaper's colors, light or dark with the
     // phone, in place of the theme picked.
     val materialYouOn by store.materialYou.collectAsState()
+    val materialYouMode by store.materialYouMode.collectAsState()
+    val youDark = materialYouMode.dark(deviceDark)
     val context = LocalContext.current
-    val wallpaper = remember(materialYouOn, deviceDark, LocalConfiguration.current) {
-        if (materialYouOn) wallpaperScheme(context, deviceDark) else null
+    val wallpaper = remember(materialYouOn, youDark, LocalConfiguration.current) {
+        if (materialYouOn) wallpaperScheme(context, youDark) else null
     }
-    val active = if (wallpaper != null) materialYouTheme(deviceDark) else activeTheme(settings, deviceDark)
-    val base = remember(wallpaper, active) { wallpaper?.toThemeBase(deviceDark) ?: active.base }
+    val active = if (wallpaper != null) materialYouTheme(youDark) else activeTheme(settings, deviceDark)
+    val base = remember(wallpaper, active) { wallpaper?.toThemeBase(youDark) ?: active.base }
 
     val chosen by accent.choice.collectAsStateWithLifecycle()
     val tinted by accent.glassTint.collectAsStateWithLifecycle()
@@ -79,7 +82,8 @@ fun ThemeRoot(
     val loaded by accent.loaded.collectAsStateWithLifecycle()
     val seen = remember(store) { store.seen }
     val choice = chosen ?: seen.choice
-    val glass = tinted ?: seen.glass
+    // Material You has no glass to tint.
+    val glass = if (wallpaper != null) false else tinted ?: seen.glass
     val art = firstFrameArt(chosen, seeded, seen.art)
 
     val palette = remember(active, choice, art, glass, base) { resolvePalette(active, choice, art, glass, base) }
@@ -89,7 +93,8 @@ fun ThemeRoot(
     // settings are read. With From the album art and no cover yet, the cover
     // seen last time stays.
     LaunchedEffect(loaded, choice, seed, glass) {
-        if (!loaded) return@LaunchedEffect
+        // What Material You draws is not one to start the next run with.
+        if (!loaded || wallpaper != null) return@LaunchedEffect
         val kept = store.seen.art
         store.see(AccentSeen(choice, if (choice == AccentChoice.FromArt) seed ?: kept else null, glass))
     }
@@ -118,6 +123,7 @@ fun ThemeRoot(
         LocalBarRequest provides request,
         LocalThemeWrapper provides materialWrapper,
         LocalMaterialYou provides (wallpaper != null),
+        LocalPlainSurfaces provides (wallpaper != null),
     ) {
         Box(Modifier.fillMaxSize()) {
             ProvideOctoTheme(palette) { content() }
