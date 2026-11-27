@@ -60,8 +60,8 @@ fun radioSummary(prefs: PlayerPrefs): String = line(
     "Live radio",
 )
 
-fun appearanceSummary(theme: ThemeChoice, ambient: AmbientPrefs, liveBackground: Boolean): String = line(
-    theme.label,
+fun appearanceSummary(theme: ThemeChoice, ambient: AmbientPrefs, liveBackground: Boolean, materialYou: Boolean = false): String = line(
+    if (materialYou) "Material You" else theme.label,
     when (ambient.strength) {
         AmbientStrength.Off -> "No glow"
         AmbientStrength.Subtle -> "Subtle glow"

@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -87,7 +88,11 @@ fun ThemeRoot(
     val art = firstFrameArt(chosen, seeded, seen.art)
 
     val palette = remember(active, choice, art, glass, base) { resolvePalette(active, choice, art, glass, base) }
-    val materialWrapper: @Composable (@Composable () -> Unit) -> Unit = remember(wallpaper) { { inner -> OctoTheme(wallpaper, inner) } }
+    // One wrapper for the app's life, reading the scheme as it changes, so a
+    // new scheme (a fold, a wallpaper, Material You switched) recolors the
+    // pages instead of building them again from Home.
+    val wallpaperNow = rememberUpdatedState(wallpaper)
+    val materialWrapper: @Composable (@Composable () -> Unit) -> Unit = remember { { inner -> OctoTheme(wallpaperNow.value, inner) } }
 
     // What the first frame of the next run draws with, once the player's
     // settings are read. With From the album art and no cover yet, the cover

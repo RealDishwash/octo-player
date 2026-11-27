@@ -326,7 +326,7 @@ private fun Categories(onOpen: (NavKey) -> Unit, vm: SettingsViewModel) {
         CategoryRow(
             OctoIcons.Appearance,
             SettingsPage.Appearance.title,
-            appearanceSummary(LocalActiveTheme.current, player.ambient, player.liveBackground && LiveBackgroundSupported),
+            appearanceSummary(LocalActiveTheme.current, player.ambient, player.liveBackground && LiveBackgroundSupported, app.winters.octo.theme.LocalMaterialYou.current),
         ) { open(SettingsPage.Appearance) }
     }
     SettingsGroup(title = "Your music", separatorInset = IconRowInset) {

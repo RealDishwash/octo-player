@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val InputShape = RoundedCornerShape(12.dp)
+private val PlainInputShape = RoundedCornerShape(percent = 50)
 
 // A text field sunk into the surface: dark inner shadow from the top left,
 // a faint highlight from the bottom right, both deeper while typing. Its
@@ -92,6 +93,11 @@ fun GlassInput(
             val litDeep = glassRim(0.15f)
             val page = OctoColors.Background
             val edge = OctoColors.Edge
+            // Material surfaces: a pill on the raised tonal surface, as
+            // Material's search bar and filled fields draw.
+            val plain = LocalPlainSurfaces.current
+            val InputShape = if (plain) PlainInputShape else InputShape
+            val raised = LocalOctoSurfaces.current.raised
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -99,7 +105,9 @@ fun GlassInput(
                     .focusRing(InputShape, { depth.coerceIn(0f, 1f) }, width = 1.5.dp, color = OctoColors.Accent.copy(alpha = 0.60f))
                     .clip(InputShape)
                     .then(
-                        if (well) {
+                        if (plain) {
+                            Modifier.background(raised)
+                        } else if (well) {
                             Modifier.background(page).border(1.dp, edge, InputShape)
                         } else {
                             Modifier

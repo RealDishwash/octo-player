@@ -31,12 +31,14 @@ fun OctoTheme(wallpaper: ColorScheme? = null, content: @Composable () -> Unit) {
     } else {
         themedScheme(s, a)
     }
-    if (wallpaper != null) {
-        // Material 3 Expressive: its springier motion with the wallpaper's colors.
-        MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), content = content)
-    } else {
-        MaterialTheme(colorScheme = scheme, content = content)
-    }
+    // One theme call either way, so switching Material You keeps every page
+    // as it is: Material 3 Expressive's springier motion with the
+    // wallpaper's colors, else Material's standard motion.
+    MaterialExpressiveTheme(
+        colorScheme = scheme,
+        motionScheme = if (wallpaper != null) MotionScheme.expressive() else MotionScheme.standard(),
+        content = content,
+    )
 }
 
 // Every Material role set from the theme's surfaces and the accent's colors.

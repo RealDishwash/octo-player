@@ -43,7 +43,7 @@ import app.winters.octo.ui.common.isOutsideLibrary
 
 // How much room Material You's bar takes above the gesture area: the mini
 // player and Android's navigation bar. Pages and notes keep clear of it.
-private val MiniPlayerHeight = 64.dp
+private val MiniPlayerHeight = 80.dp
 val MaterialBarRoom = MiniPlayerHeight + 64.dp
 
 // Material You's bar: a mini player on a tonal card while something plays,
@@ -104,17 +104,20 @@ private fun MiniPlayer(
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp)
-            .height(MiniPlayerHeight - 8.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
-        Box {
+        // The song on top, its progress in a line of its own beneath, so the
+        // line never runs over the cover or the words.
+        Column(
+            Modifier
+                .clickable(role = Role.Button, onClickLabel = "Open player", onClick = actions.onOpenPlayer)
+                .semantics { contentDescription = nowPlayingWords(now) },
+        ) {
             Row(
                 Modifier
-                    .clickable(role = Role.Button, onClickLabel = "Open player", onClick = actions.onOpenPlayer)
-                    .semantics { contentDescription = nowPlayingWords(now) }
-                    .padding(start = 8.dp, end = 4.dp)
+                    .padding(start = 8.dp, end = 4.dp, top = 6.dp)
                     .fillMaxWidth()
-                    .height(MiniPlayerHeight - 8.dp),
+                    .height(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Artwork(now.artwork, 40.dp, artModifier, shape = artShape, outside = isOutsideLibrary(now.trackId))
@@ -154,7 +157,7 @@ private fun MiniPlayer(
                     progress = { now.fractionAt(position.longValue) },
                     amplitude = { if (now.isPlaying) 1f else 0f },
                     stopSize = 0.dp,
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 8.dp),
                 )
             }
         }

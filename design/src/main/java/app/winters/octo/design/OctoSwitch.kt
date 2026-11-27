@@ -69,6 +69,28 @@ fun OctoSwitch(
     size: SwitchSize = SwitchSize.Default,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    // Material surfaces: Material's own switch, with its check in the thumb.
+    if (LocalPlainSurfaces.current) {
+        androidx.compose.material3.Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = modifier,
+            enabled = enabled,
+            interactionSource = interactionSource,
+            thumbContent = if (checked) {
+                {
+                    androidx.compose.material3.Icon(
+                        androidx.compose.ui.res.painterResource(OctoIcons.Check),
+                        contentDescription = null,
+                        modifier = Modifier.size(androidx.compose.material3.SwitchDefaults.IconSize),
+                    )
+                }
+            } else {
+                null
+            },
+        )
+        return
+    }
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val hovered by interaction.collectIsHoveredAsState()
