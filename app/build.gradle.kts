@@ -28,6 +28,19 @@ android {
         }
         versionCode = testBuild ?: 2
         versionName = release ?: if (testBuild != null) "0.2.0.$testBuild" else "0.2.0"
+        // A fork build (-PoctoFork=<version>, e.g. 1.13.0-you.1) installs as
+        // its own app beside Octo, is named "Octo You", and updates through
+        // its own releases (Obtainium) rather than Octo's updater.
+        val fork = (project.findProperty("octoFork") as String?)?.takeIf(String::isNotBlank)?.trim()
+        if (fork != null) {
+            requireNotNull(testBuild) { "A fork build needs -PoctoBuild=<commit count> for its version code" }
+            applicationIdSuffix = ".you"
+            versionName = fork
+            manifestPlaceholders["appLabel"] = "Octo You"
+        } else {
+            manifestPlaceholders["appLabel"] = "@string/app_name"
+        }
+        buildConfigField("boolean", "FORK_BUILD", (fork != null).toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Trying the updater from a debug build: -Pocto.updates.force=true,
         // and -Pocto.updates.api=<address> for a pretend GitHub.

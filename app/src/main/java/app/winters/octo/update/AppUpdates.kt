@@ -50,7 +50,8 @@ data class UpdateState(
 // release build does: a debug build is a different app (app.winters.octo.debug)
 // that the release could never update. -Pocto.updates.force=true builds
 // one that tries anyway.
-fun phoneUpdaterOff(debug: Boolean, forced: Boolean, version: String, hasKeys: Boolean): String? = when {
+fun phoneUpdaterOff(debug: Boolean, forced: Boolean, version: String, hasKeys: Boolean, fork: Boolean = false): String? = when {
+    fork -> "This build updates through its own releases, with Obtainium."
     PlayerVersion.parse(version) == null -> "This is a test build, so it doesn't update itself."
     !hasKeys -> "This build has no key to check updates with."
     forced -> null
@@ -69,7 +70,7 @@ class AppUpdates @Inject constructor(
 ) {
     private val keys = trustedKeys()
     private val running = PlayerVersion.parse(BuildConfig.VERSION_NAME)
-    private val off = phoneUpdaterOff(BuildConfig.DEBUG, BuildConfig.UPDATES_FORCED, BuildConfig.VERSION_NAME, keys.isNotEmpty())
+    private val off = phoneUpdaterOff(BuildConfig.DEBUG, BuildConfig.UPDATES_FORCED, BuildConfig.VERSION_NAME, keys.isNotEmpty(), BuildConfig.FORK_BUILD)
     private val folder = File(context.cacheDir, "updates")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
